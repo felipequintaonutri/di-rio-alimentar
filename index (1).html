@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Diário Alimentar — Felipe Quintão Nutricionista</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #141414;
+      --card: #1E1E1E;
+      --card-hover: #242424;
+      --gold: #A2844E;
+      --gold-light: #D0BF92;
+      --gray: #CCCCCC;
+      --border: rgba(162, 132, 78, 0.25);
+      --border-strong: #A2844E;
+      --shadow: 0 2px 8px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.3);
+      --radius: 14px;
+      --text: #D0BF92;
+      --text-secondary: #CCCCCC;
+      --text-dim: rgba(204,204,204,0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 90px;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #0E0E0E;
+      padding: 36px 20px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* SVG logo mark — cérebro + haltere estilizado */
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      line-height: 1.3;
+    }
+    .brand-tagline {
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-top: 1px;
+    }
+
+    .header-divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+      margin-bottom: 14px;
+      opacity: 0.4;
+    }
+
+    .header-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .header h1 em {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .header-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--gray);
+      margin-top: 5px;
+    }
+
+    /* ── Date nav ── */
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 16px;
+      background: #0E0E0E;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .date-nav::-webkit-scrollbar { display: none; }
+
+    .day-chip {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(162,132,78,0.2);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: 'Montserrat', sans-serif;
+      min-width: 48px;
+      color: var(--gray);
+    }
+    .day-chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #141414;
+    }
+    .day-chip.has-data:not(.active) {
+      border-color: var(--gold);
+      background: rgba(162,132,78,0.08);
+      color: var(--gold-light);
+    }
+    .day-chip-num {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .day-chip-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    /* ── Content ── */
+    .content {
+      padding: 14px 14px 0;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 10px;
+      overflow: hidden;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card:nth-child(1) { animation-delay: 0ms; }
+    .card:nth-child(2) { animation-delay: 60ms; }
+    .card:nth-child(3) { animation-delay: 120ms; }
+    .card:nth-child(4) { animation-delay: 180ms; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(162,132,78,0.04);
+    }
+
+    .card-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      background: rgba(162,132,78,0.12);
+      border: 1px solid rgba(162,132,78,0.2);
+    }
+
+    .card-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .card-body { padding: 14px 16px; }
+
+    /* ── Meal rows ── */
+    .meal-row {
+      border: 1px solid rgba(162,132,78,0.15);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 9px;
+      background: rgba(255,255,255,0.02);
+    }
+    .meal-row:last-child { margin-bottom: 0; }
+
+    .meal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .meal-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.02em;
+    }
+
+    .time-input {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      background: rgba(162,132,78,0.07);
+      width: 86px;
+      text-align: center;
+      color-scheme: dark;
+    }
+    .time-input:focus { outline: none; border-color: var(--gold); }
+
+    label.field-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+      margin-top: 10px;
+      opacity: 0.8;
+    }
+    label.field-label:first-of-type { margin-top: 0; }
+
+    textarea, input[type="text"], input[type="number"] {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.04);
+      width: 100%;
+      resize: none;
+      transition: border-color 0.15s;
+      line-height: 1.55;
+      color-scheme: dark;
+    }
+    textarea:focus, input[type="text"]:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: rgba(162,132,78,0.05);
+    }
+    textarea { min-height: 58px; }
+    ::placeholder { color: rgba(204,204,204,0.3); }
+
+    /* ── Scale pills ── */
+    .scale-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .scale-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .scale-pill {
+      flex: 1;
+      min-width: 38px;
+      padding: 8px 4px;
+      text-align: center;
+      border-radius: 9px;
+      border: 1px solid rgba(162,132,78,0.2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: transparent;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--gray);
+    }
+    .scale-pill.selected-0 { background: rgba(16,185,129,0.15); border-color: #10B981; color: #6EE7B7; }
+    .scale-pill.selected-1 { background: rgba(162,132,78,0.15); border-color: var(--gold); color: var(--gold-light); }
+    .scale-pill.selected-2 { background: rgba(245,158,11,0.15); border-color: #F59E0B; color: #FCD34D; }
+    .scale-pill.selected-3 { background: rgba(239,68,68,0.15); border-color: #EF4444; color: #FCA5A5; }
+
+    /* ── Symptom chips ── */
+    .symptom-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .symptom-chip {
+      padding: 6px 11px;
+      border-radius: 18px;
+      border: 1px solid rgba(162,132,78,0.2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: transparent;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--gray);
+    }
+    .symptom-chip.active {
+      background: rgba(239,68,68,0.12);
+      border-color: rgba(239,68,68,0.5);
+      color: #FCA5A5;
+      font-weight: 600;
+    }
+
+    /* ── Intensity slider ── */
+    .intensity-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .intensity-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(162,132,78,0.2);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+      border: 3px solid #1E1E1E;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+    .intensity-val {
+      font-size: 16px;
+      font-weight: 700;
+      width: 22px;
+      text-align: center;
+      color: var(--gold-light);
+    }
+
+    /* ── Stool chips ── */
+    .stool-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stool-chip {
+      padding: 6px 11px;
+      border-radius: 18px;
+      border: 1px solid rgba(162,132,78,0.2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: transparent;
+      font-family: 'Montserrat', sans-serif;
+      color: var(--gray);
+    }
+    .stool-chip.active {
+      background: rgba(162,132,78,0.12);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* ── Bloat times ── */
+    .bloat-times {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .bloat-time-item { text-align: center; }
+    .bloat-time-item .time-tag {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.7;
+      margin-bottom: 6px;
+    }
+
+    /* ── Wellbeing ── */
+    .wellbeing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .wellbeing-item label.field-label { margin-top: 0; }
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      padding: 0 2px;
+      font-weight: 600;
+    }
+
+    /* ── Checkbox ── */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(162,132,78,0.1);
+      cursor: pointer;
+    }
+    .checkbox-row:last-child { border-bottom: none; }
+    .checkbox-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .checkbox-row span {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    /* ── Symptom section ── */
+    .symptom-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(162,132,78,0.12);
+    }
+
+    /* ── Export bar ── */
+    .export-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 12px 16px;
+      background: #0E0E0E;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-transform: uppercase;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #141414;
+    }
+    .btn-primary:active { opacity: 0.85; transform: scale(0.98); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:active { opacity: 0.7; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--gold);
+      color: #141414;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Save indicator */
+    .save-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 16px;
+      background: rgba(162,132,78,0.07);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10B981;
+      flex-shrink: 0;
+    }
+    .save-dot.saving {
+      background: var(--gold);
+      animation: pulse 0.6s ease infinite alternate;
+    }
+    @keyframes pulse { from { opacity: 1; } to { opacity: 0.3; } }
+
+    /* ── Gold accent line ── */
+    .gold-line {
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), rgba(162,132,78,0.1));
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">
+      <!-- Logo mark: brain + dumbbell + laurel wreath (inline SVG) -->
+      <svg class="logo-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Laurel wreath -->
+        <path d="M6 28 Q4 24 5 20 Q3 22 4 26 Z" fill="#A2844E" opacity="0.7"/>
+        <path d="M6 28 Q3 25 3 21 Q2 23 3 27 Z" fill="#A2844E" opacity="0.5"/>
+        <path d="M7 30 Q4 27 5 23 Q3 25 4 29 Z" fill="#A2844E" opacity="0.6"/>
+        <path d="M30 28 Q32 24 31 20 Q33 22 32 26 Z" fill="#A2844E" opacity="0.7"/>
+        <path d="M30 28 Q33 25 33 21 Q34 23 33 27 Z" fill="#A2844E" opacity="0.5"/>
+        <path d="M29 30 Q32 27 31 23 Q33 25 32 29 Z" fill="#A2844E" opacity="0.6"/>
+        <path d="M18 32 Q14 31 11 29 Q14 30 18 31 Q22 30 25 29 Q22 31 18 32 Z" fill="#A2844E" opacity="0.5"/>
+        <!-- Dumbbell bar -->
+        <rect x="6" y="17.5" width="24" height="2" rx="1" fill="#D0BF92"/>
+        <!-- Dumbbell weights left -->
+        <rect x="4" y="14" width="5" height="8" rx="2" fill="#A2844E"/>
+        <!-- Dumbbell weights right -->
+        <rect x="27" y="14" width="5" height="8" rx="2" fill="#A2844E"/>
+        <!-- Brain (simplified) -->
+        <ellipse cx="18" cy="10" rx="7" ry="6" fill="#A2844E" opacity="0.9"/>
+        <path d="M11 10 Q11 6 14 5 Q12 7 12 10" fill="#D0BF92" opacity="0.4"/>
+        <path d="M25 10 Q25 6 22 5 Q24 7 24 10" fill="#D0BF92" opacity="0.4"/>
+        <path d="M15 6 Q18 4 21 6" stroke="#D0BF92" stroke-width="0.8" fill="none" opacity="0.5"/>
+        <path d="M14 9 Q18 7 22 9" stroke="#D0BF92" stroke-width="0.8" fill="none" opacity="0.4"/>
+        <path d="M13 12 Q18 10 23 12" stroke="#D0BF92" stroke-width="0.8" fill="none" opacity="0.4"/>
+      </svg>
+      <div>
+        <div class="brand-name">Felipe Quintão</div>
+        <div class="brand-tagline">Ciência Aplicada à Saúde e Alta Performance</div>
+      </div>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-label">Protocolo de Acompanhamento</div>
+    <h1>Diário Alimentar<br>e de <em>Sintomas</em></h1>
+    <p class="header-sub">Registre sua alimentação e sintomas por 7 a 14 dias</p>
+  </div>
+
+  <!-- Day selector -->
+  <div class="date-nav" id="dateNav"></div>
+
+  <!-- Save indicator -->
+  <div class="save-bar" id="saveBar">
+    <div class="save-dot" id="saveDot"></div>
+    <span id="saveMsg">Dados salvos neste dispositivo</span>
+  </div>
+
+  <!-- Day content -->
+  <div class="content" id="dayContent"></div>
+
+  <!-- Bottom bar -->
+  <div class="export-bar">
+    <button class="btn btn-secondary" onclick="clearDay()">Limpar dia</button>
+    <button class="btn btn-primary" onclick="exportDay()">Exportar</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'diario_fq_v1';
+    let currentDay = 0;
+
+    const DAYS_PT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    const MEALS = ['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Jantar','Ceia'];
+    const SYMPTOMS = ['Inchaço','Gases','Dor/Cólica','Estômago pesado','Refluxo/Azia','Náuseas','Diarreia','Constipação'];
+    const STOOL_TYPES = ['Endurecidas','Normais','Amolecidas','Líquidas'];
+    const DAYS_COUNT = 14;
+
+    // Storage com fallback em memória (necessário para iOS ao abrir arquivo local)
+    let _memStore = {};
+    let _storageAvailable = false;
+    try {
+      localStorage.setItem('_test', '1');
+      localStorage.removeItem('_test');
+      _storageAvailable = true;
+    } catch(e) { _storageAvailable = false; }
+
+    function loadState() {
+      try {
+        if (_storageAvailable) return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        return _memStore;
+      } catch { return {}; }
+    }
+    function saveState() {
+      const dot = document.getElementById('saveDot');
+      const msg = document.getElementById('saveMsg');
+      if (dot) { dot.classList.add('saving'); msg.textContent = 'Salvando...'; }
+      try {
+        if (_storageAvailable) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        else _memStore = state;
+      } catch(e) { _memStore = state; }
+      setTimeout(() => {
+        if (dot) { dot.classList.remove('saving'); msg.textContent = 'Dados salvos neste dispositivo'; }
+      }, 600);
+    }
+
+    let state = loadState();
+
+    function getDayKey(idx) {
+      const d = new Date(); d.setDate(d.getDate() - idx);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getDayData(idx) {
+      const key = getDayKey(idx);
+      if (!state[key]) state[key] = {
+        meals: {}, symptoms: [], intensity: 0, symptomTime: '',
+        stool: { time: '', type: '', effort: false, urgency: false },
+        wellbeing: { stress: 5, sleep: 7, sleepQuality: '', exercise: '', menstrual: '', meds: '', notes: '' },
+        bloat: { before: '', h1: '', h2: '', h4: '' }
+      };
+      return state[key];
+    }
+
+    function buildDateNav() {
+      const nav = document.getElementById('dateNav');
+      nav.innerHTML = '';
+      for (let i = 0; i < DAYS_COUNT; i++) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const key = getDayKey(i);
+        const hasData = !!state[key];
+        const chip = document.createElement('button');
+        chip.className = 'day-chip' + (i === currentDay ? ' active' : '') + (hasData ? ' has-data' : '');
+        chip.innerHTML = `<span class="day-chip-num">${d.getDate()}</span><span class="day-chip-label">${DAYS_PT[d.getDay()]}</span>`;
+        chip.onclick = () => { currentDay = i; buildDateNav(); renderDay(); };
+        nav.appendChild(chip);
+      }
+    }
+
+    function renderDay() {
+      const data = getDayData(currentDay);
+      const cont = document.getElementById('dayContent');
+      cont.innerHTML = '';
+
+      // ── Refeições
+      const mealCard = makeCard('🥗', 'Refeições e Alimentos');
+      const mealBody = mealCard.querySelector('.card-body');
+
+      MEALS.forEach(mealName => {
+        const mkey = mealName.replace(/\s/g,'_');
+        if (!data.meals[mkey]) data.meals[mkey] = { time:'', foods:'', qty:'', symptoms:[], intensity:0, sympTime:'' };
+        const m = data.meals[mkey];
+
+        const row = document.createElement('div');
+        row.className = 'meal-row';
+        row.innerHTML = `
+          <div class="meal-top">
+            <span class="meal-name">${mealName}</span>
+            <input class="time-input" type="time" value="${m.time}">
+          </div>
+          <label class="field-label">Alimentos consumidos</label>
+          <textarea placeholder="Ex: arroz, feijão, frango grelhado, salada...">${m.foods}</textarea>
+          <label class="field-label">Quantidade aproximada</label>
+          <input type="text" placeholder="Ex: prato habitual, 1 xícara..." value="${m.qty}">
+          <div class="symptom-section">
+            <div class="scale-label">Sintomas após essa refeição</div>
+            <div class="symptom-grid">${SYMPTOMS.map(s =>
+              `<button class="symptom-chip${m.symptoms.includes(s)?' active':''}" data-sym="${s}">${s}</button>`
+            ).join('')}</div>
+            <div class="intensity-row">
+              <span class="intensity-label">Intensidade</span>
+              <input type="range" min="0" max="10" value="${m.intensity}" step="1">
+              <span class="intensity-val">${m.intensity}</span>
+            </div>
+            <label class="field-label" style="margin-top:10px">Quanto tempo após comer?</label>
+            <input type="text" placeholder="Ex: 30 min, 2 horas..." value="${m.sympTime || ''}">
+          </div>
+        `;
+
+        row.querySelector('input[type="time"]').oninput = e => { m.time = e.target.value; saveState(); };
+        row.querySelectorAll('textarea')[0].oninput = e => { m.foods = e.target.value; saveState(); };
+        const txts = row.querySelectorAll('input[type="text"]');
+        txts[0].oninput = e => { m.qty = e.target.value; saveState(); };
+        txts[1].oninput = e => { m.sympTime = e.target.value; saveState(); };
+
+        row.querySelectorAll('.symptom-chip').forEach(chip => {
+          chip.onclick = () => {
+            const sym = chip.dataset.sym;
+            const idx = m.symptoms.indexOf(sym);
+            if (idx > -1) m.symptoms.splice(idx,1); else m.symptoms.push(sym);
+            chip.classList.toggle('active');
+            saveState();
+          };
+        });
+
+        const slider = row.querySelector('input[type="range"]');
+        const valSpan = row.querySelector('.intensity-val');
+        slider.oninput = e => { m.intensity = +e.target.value; valSpan.textContent = m.intensity; saveState(); };
+
+        mealBody.appendChild(row);
+      });
+      cont.appendChild(mealCard);
+
+      // ── Inchaço
+      const bloatCard = makeCard('📏', 'Escala de Inchaço Abdominal');
+      const bloatBody = bloatCard.querySelector('.card-body');
+      bloatBody.innerHTML = `
+        <p style="font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.5">Avalie de 0 a 3 — 0 sem inchaço · 1 leve · 2 moderado · 3 intenso</p>
+        <div class="bloat-times">
+          ${[{label:'Antes',key:'before'},{label:'1h após',key:'h1'},{label:'2h após',key:'h2'},{label:'4h após',key:'h4'}].map(t => `
+            <div class="bloat-time-item">
+              <div class="time-tag">${t.label}</div>
+              <div class="scale-pills">
+                ${[0,1,2,3].map(n => `<button class="scale-pill${data.bloat[t.key]===n?' selected-'+n:''}" data-key="${t.key}" data-val="${n}">${n}</button>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      bloatBody.querySelectorAll('.scale-pill').forEach(p => {
+        p.onclick = () => {
+          const k = p.dataset.key, v = +p.dataset.val;
+          data.bloat[k] = v;
+          bloatBody.querySelectorAll(`.scale-pill[data-key="${k}"]`).forEach(x => x.className='scale-pill');
+          p.className = `scale-pill selected-${v}`;
+          saveState();
+        };
+      });
+      cont.appendChild(bloatCard);
+
+      // ── Evacuação
+      const stoolCard = makeCard('🔍', 'Evacuação');
+      const stoolBody = stoolCard.querySelector('.card-body');
+      const s = data.stool;
+      stoolBody.innerHTML = `
+        <label class="field-label">Horário</label>
+        <input type="time" value="${s.time}" class="time-input" style="width:110px">
+        <label class="field-label">Consistência</label>
+        <div class="stool-chips">${STOOL_TYPES.map(t => `<button class="stool-chip${s.type===t?' active':''}" data-type="${t}">${t}</button>`).join('')}</div>
+        <div style="margin-top:12px">
+          <div class="checkbox-row"><input type="checkbox" id="effort" ${s.effort?'checked':''}><span>Esforço para evacuar</span></div>
+          <div class="checkbox-row"><input type="checkbox" id="urgency" ${s.urgency?'checked':''}><span>Urgência para evacuar</span></div>
+        </div>
+      `;
+      stoolBody.querySelector('input[type="time"]').oninput = e => { s.time = e.target.value; saveState(); };
+      stoolBody.querySelectorAll('.stool-chip').forEach(c => {
+        c.onclick = () => { s.type = c.dataset.type; stoolBody.querySelectorAll('.stool-chip').forEach(x => x.classList.remove('active')); c.classList.add('active'); saveState(); };
+      });
+      stoolBody.querySelector('#effort').onchange = e => { s.effort = e.target.checked; saveState(); };
+      stoolBody.querySelector('#urgency').onchange = e => { s.urgency = e.target.checked; saveState(); };
+      cont.appendChild(stoolCard);
+
+      // ── Bem-estar
+      const wCard = makeCard('🌙', 'Bem-estar e Outros Fatores');
+      const wBody = wCard.querySelector('.card-body');
+      const w = data.wellbeing;
+      wBody.innerHTML = `
+        <div class="wellbeing-grid">
+          <div class="wellbeing-item">
+            <label class="field-label">Estresse / Ansiedade</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input type="range" min="0" max="10" value="${w.stress}" step="1" id="stressRange">
+              <span id="stressVal" style="font-weight:700;font-size:16px;color:var(--gold-light)">${w.stress}</span>
+            </div>
+            <div class="range-ticks"><span>0</span><span>10</span></div>
+          </div>
+          <div class="wellbeing-item">
+            <label class="field-label">Horas de sono</label>
+            <input type="number" min="0" max="24" step="0.5" value="${w.sleep}" placeholder="7">
+          </div>
+        </div>
+        <label class="field-label">Qualidade do sono</label>
+        <div class="scale-pills" id="sleepQual">
+          ${[{v:'Ruim',e:'😴'},{v:'Regular',e:'😐'},{v:'Boa',e:'😊'},{v:'Ótima',e:'🌟'}].map((q,i) =>
+            `<button class="scale-pill${w.sleepQuality===q.v?' selected-'+i:''}" data-sleep="${q.v}">${q.e} ${q.v}</button>`
+          ).join('')}
+        </div>
+        <label class="field-label">Atividade física</label>
+        <input type="text" placeholder="Ex: musculação 60min, caminhada, descanso..." value="${w.exercise}">
+        <label class="field-label">Medicamentos / suplementos</label>
+        <input type="text" placeholder="Nome, dose e horário..." value="${w.meds}">
+        <label class="field-label">Período menstrual</label>
+        <input type="text" placeholder="Ex: dia 2 do ciclo, não se aplica..." value="${w.menstrual}">
+        <label class="field-label">Observações gerais</label>
+        <textarea placeholder="Qualquer informação relevante do dia...">${w.notes}</textarea>
+      `;
+      wBody.querySelector('#stressRange').oninput = e => { w.stress = +e.target.value; wBody.querySelector('#stressVal').textContent = w.stress; saveState(); };
+      wBody.querySelectorAll('input[type="number"]')[0].oninput = e => { w.sleep = +e.target.value; saveState(); };
+      const wtxts = wBody.querySelectorAll('input[type="text"]');
+      wtxts[0].oninput = e => { w.exercise = e.target.value; saveState(); };
+      wtxts[1].oninput = e => { w.meds = e.target.value; saveState(); };
+      wtxts[2].oninput = e => { w.menstrual = e.target.value; saveState(); };
+      wBody.querySelector('textarea').oninput = e => { w.notes = e.target.value; saveState(); };
+      wBody.querySelectorAll('[data-sleep]').forEach((b,i) => {
+        b.onclick = () => { w.sleepQuality = b.dataset.sleep; wBody.querySelectorAll('[data-sleep]').forEach(x => x.className='scale-pill'); b.className=`scale-pill selected-${i}`; saveState(); };
+      });
+      cont.appendChild(wCard);
+
+      // ── Footer brand
+      const footer = document.createElement('div');
+      footer.style.cssText = 'text-align:center;padding:20px 0 10px;opacity:0.4';
+      footer.innerHTML = `<p style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold)">@felipequintaonutri</p>`;
+      cont.appendChild(footer);
+    }
+
+    function makeCard(icon, title) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="card-icon">${icon}</div>
+          <span class="card-title">${title}</span>
+        </div>
+        <div class="card-body"></div>
+      `;
+      return card;
+    }
+
+    function exportDay() {
+      const data = getDayData(currentDay);
+      const d = new Date(); d.setDate(d.getDate() - currentDay);
+      const dateStr = d.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+      let txt = `DIÁRIO ALIMENTAR E DE SINTOMAS\nFelipe Quintão Nutricionista\n${dateStr}\n${'─'.repeat(42)}\n\n`;
+
+      txt += `REFEIÇÕES\n\n`;
+      MEALS.forEach(mealName => {
+        const mkey = mealName.replace(/\s/g,'_');
+        const m = data.meals[mkey];
+        if (!m || (!m.time && !m.foods)) return;
+        txt += `${mealName}${m.time ? ' — ' + m.time : ''}\n`;
+        if (m.foods) txt += `  Alimentos: ${m.foods}\n`;
+        if (m.qty)   txt += `  Quantidade: ${m.qty}\n`;
+        if (m.symptoms?.length) {
+          txt += `  Sintomas: ${m.symptoms.join(', ')} (intensidade ${m.intensity}/10)`;
+          if (m.sympTime) txt += ` — ${m.sympTime}`;
+          txt += '\n';
+        }
+        txt += '\n';
+      });
+
+      const bl = data.bloat;
+      txt += `INCHAÇO ABDOMINAL\n`;
+      if (bl.before !== '') txt += `  Antes de comer: ${bl.before}\n`;
+      if (bl.h1 !== '') txt += `  1h após: ${bl.h1}\n`;
+      if (bl.h2 !== '') txt += `  2h após: ${bl.h2}\n`;
+      if (bl.h4 !== '') txt += `  4h após: ${bl.h4}\n`;
+      txt += '\n';
+
+      const st = data.stool;
+      if (st.time || st.type) {
+        txt += `EVACUAÇÃO\n`;
+        if (st.time) txt += `  Horário: ${st.time}\n`;
+        if (st.type) txt += `  Consistência: ${st.type}\n`;
+        if (st.effort)  txt += `  Esforço: sim\n`;
+        if (st.urgency) txt += `  Urgência: sim\n`;
+        txt += '\n';
+      }
+
+      const w = data.wellbeing;
+      txt += `BEM-ESTAR\n`;
+      txt += `  Estresse/Ansiedade: ${w.stress}/10\n`;
+      if (w.sleep) txt += `  Sono: ${w.sleep}h${w.sleepQuality ? ' (' + w.sleepQuality + ')' : ''}\n`;
+      if (w.exercise)  txt += `  Atividade física: ${w.exercise}\n`;
+      if (w.meds)      txt += `  Medicamentos/suplementos: ${w.meds}\n`;
+      if (w.menstrual) txt += `  Período menstrual: ${w.menstrual}\n`;
+      if (w.notes)     txt += `  Observações: ${w.notes}\n`;
+      txt += '\n@felipequintaonutri';
+
+      if (navigator.share) {
+        navigator.share({ title: `Diário Alimentar — ${dateStr}`, text: txt }).catch(() => copyToClipboard(txt));
+      } else {
+        copyToClipboard(txt);
+      }
+    }
+
+    function copyToClipboard(txt) {
+      navigator.clipboard.writeText(txt)
+        .then(() => showToast('Copiado! Cole no WhatsApp ou e-mail ✓'))
+        .catch(() => showToast('Selecione e copie manualmente'));
+    }
+
+    function clearDay() {
+      if (!confirm('Apagar todos os dados de hoje?')) return;
+      delete state[getDayKey(currentDay)];
+      saveState(); renderDay(); buildDateNav();
+      showToast('Dia apagado');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    buildDateNav();
+    renderDay();
+  </script>
+</body>
+</html>
