@@ -690,7 +690,7 @@
     let state = loadState();
 
     function getDayKey(idx) {
-      const d = new Date(); d.setDate(d.getDate() - idx);
+      const d = new Date(); d.setDate(d.getDate() + idx);
       return d.toISOString().split('T')[0];
     }
 
@@ -708,8 +708,11 @@
     function buildDateNav() {
       const nav = document.getElementById('dateNav');
       nav.innerHTML = '';
-      for (let i = 0; i < DAYS_COUNT; i++) {
-        const d = new Date(); d.setDate(d.getDate() - i);
+      const today = new Date();
+      const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      const daysLeft = endOfMonth.getDate() - today.getDate() + 1;
+      for (let i = 0; i < daysLeft; i++) {
+        const d = new Date(); d.setDate(d.getDate() + i);
         const key = getDayKey(i);
         const hasData = !!state[key];
         const chip = document.createElement('button');
@@ -901,7 +904,7 @@
 
     function exportDay() {
       const data = getDayData(currentDay);
-      const d = new Date(); d.setDate(d.getDate() - currentDay);
+      const d = new Date(); d.setDate(d.getDate() + currentDay);
       const dateStr = d.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
       let txt = `DIÁRIO ALIMENTAR E DE SINTOMAS\nFelipe Quintão Nutricionista\n${dateStr}\n${'─'.repeat(42)}\n\n`;
